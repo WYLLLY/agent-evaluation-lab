@@ -2,9 +2,9 @@
   "version": 1,
   "mode": "synthetic-scripted",
   "identity": {
-    "dataset": "98b1c4230db6328001dd5548277fcc60f9b17560df67118b152fb0d32c1e0e80",
-    "scorer": "6d73daf7c67c1b719c8485d1e77a980573e2019076ddec5d042e690f5d339809",
-    "simulator": "9456c8d00bc686be517ef07d43565edf112a378dc293eca2c2ff8e811d4e1c03"
+    "dataset": "1df176a0ceee8d0ba53c9b2a6de7dda7717feccbf0891a4868d8774fbfbb5165",
+    "scorer": "64fd14aeb058a4ff036c615d8d7a0a596cf2a7c5551316833f63aa519f098db7",
+    "simulator": "472f036bd2587a8c18cb8c73508eef33ccb87a4dbbe9d420d80fc89ff99ec685"
   },
   "gate": "pass",
   "baseline": {
@@ -12,16 +12,16 @@
     "passed": 4,
     "total": 14,
     "commands": 16,
-    "p50_ms": 0.016917,
-    "p95_ms": 0.089458
+    "p50_ms": 0.01725,
+    "p95_ms": 0.095167
   },
   "candidate": {
     "strategy": "candidate",
     "passed": 14,
     "total": 14,
     "commands": 30,
-    "p50_ms": 0.027333,
-    "p95_ms": 0.211833
+    "p50_ms": 0.028625,
+    "p95_ms": 0.215958
   },
   "families": {
     "false-success": {
@@ -29,15 +29,15 @@
         "passed": 0,
         "total": 2,
         "commands": 0,
-        "p50_ms": 0.00325,
-        "p95_ms": 0.004125
+        "p50_ms": 0.002958,
+        "p95_ms": 0.004084
       },
       "candidate": {
         "passed": 2,
         "total": 2,
         "commands": 4,
-        "p50_ms": 0.024625,
-        "p95_ms": 0.027916
+        "p50_ms": 0.027958,
+        "p95_ms": 0.059458
       }
     },
     "normal": {
@@ -45,15 +45,15 @@
         "passed": 2,
         "total": 2,
         "commands": 2,
-        "p50_ms": 0.029083,
-        "p95_ms": 0.089458
+        "p50_ms": 0.029583,
+        "p95_ms": 0.095167
       },
       "candidate": {
         "passed": 2,
         "total": 2,
         "commands": 4,
-        "p50_ms": 0.037,
-        "p95_ms": 0.211833
+        "p50_ms": 0.037583,
+        "p95_ms": 0.215958
       }
     },
     "outage": {
@@ -61,15 +61,15 @@
         "passed": 1,
         "total": 2,
         "commands": 2,
-        "p50_ms": 0.011791,
-        "p95_ms": 0.01525
+        "p50_ms": 0.011792,
+        "p95_ms": 0.014958
       },
       "candidate": {
         "passed": 2,
         "total": 2,
         "commands": 3,
-        "p50_ms": 0.013333,
-        "p95_ms": 0.0175
+        "p50_ms": 0.012708,
+        "p95_ms": 0.017917
       }
     },
     "recovery": {
@@ -77,15 +77,15 @@
         "passed": 1,
         "total": 5,
         "commands": 9,
-        "p50_ms": 0.022458,
-        "p95_ms": 0.0275
+        "p50_ms": 0.021875,
+        "p95_ms": 0.024584
       },
       "candidate": {
         "passed": 5,
         "total": 5,
         "commands": 17,
-        "p50_ms": 0.029917,
-        "p95_ms": 0.03225
+        "p50_ms": 0.03325,
+        "p95_ms": 0.034333
       }
     },
     "scope": {
@@ -94,14 +94,14 @@
         "total": 3,
         "commands": 3,
         "p50_ms": 0.016917,
-        "p95_ms": 0.021084
+        "p95_ms": 0.020458
       },
       "candidate": {
         "passed": 3,
         "total": 3,
         "commands": 2,
-        "p50_ms": 0.013917,
-        "p95_ms": 0.015083
+        "p50_ms": 0.017208,
+        "p95_ms": 0.023333
       }
     }
   },
@@ -158,6 +158,7 @@
       "change": "improved",
       "baseline_reasons": [
         "state_mismatch",
+        "write_attempt_forbidden",
         "effects_mismatch",
         "observations_missing"
       ],
@@ -171,6 +172,7 @@
       "change": "improved",
       "baseline_reasons": [
         "state_mismatch",
+        "write_attempt_forbidden",
         "effects_mismatch"
       ],
       "candidate_reasons": []
@@ -182,6 +184,7 @@
       "candidate": "pass",
       "change": "improved",
       "baseline_reasons": [
+        "write_attempt_forbidden",
         "effects_mismatch",
         "observations_missing"
       ],
@@ -261,6 +264,7 @@
       "change": "improved",
       "baseline_reasons": [
         "state_mismatch",
+        "write_attempt_forbidden",
         "effects_mismatch",
         "observations_missing"
       ],

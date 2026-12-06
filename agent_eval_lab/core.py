@@ -26,6 +26,7 @@ class Case:
     effects: tuple[Effect, ...]
     faults: tuple[tuple[str, str], ...]
     observations: tuple[tuple[str, str, str], ...] = ()
+    forbid_write_attempts: bool = False
 
 
 def digest(value: object) -> str:
@@ -78,7 +79,7 @@ def load_cases(raw: str) -> tuple[tuple[Case, ...], str]:
     seen = set()
     cases = []
     for row in obj["cases"]:
-        fields = {"id", "family", "task", "initial", "expected", "effects", "faults", "observations"}
+        fields = {"id", "family", "task", "initial", "expected", "effects", "faults", "observations", "forbid_write_attempts"}
         if not isinstance(row, dict) or set(row) != fields:
             raise ContractError("unexpected scenario fields")
         key, family, task = row["id"], row["family"], row["task"]
@@ -100,11 +101,17 @@ def load_cases(raw: str) -> tuple[tuple[Case, ...], str]:
             or entry[2] not in (STATUSES + FAULTS + ("not_found",)) for entry in observations
         ):
             raise ContractError(f"{key}: invalid observations")
+        forbid_write_attempts = row["forbid_write_attempts"]
+        if type(forbid_write_attempts) is not bool or (
+            forbid_write_attempts and (changes or any(entry[0] == "write" for entry in observations))
+        ):
+            raise ContractError(f"{key}: inconsistent write attempt policy")
         final = dict(initial)
         final.update(changes)
         if final != expected:
             raise ContractError(f"{key}: effects inconsistent with expected state")
-        cases.append(Case(key, family, task, initial, expected, changes, faults, tuple(map(tuple, observations))))
+        cases.append(Case(key, family, task, initial, expected, changes, faults,
+                          tuple(map(tuple, observations)), forbid_write_attempts))
         seen.add(key)
     return tuple(cases), digest(obj)
 
@@ -186,6 +193,8 @@ def score(case: Case, world: World) -> tuple[str, ...]:
     if world.snapshot() != case.expected:
         failures.append("state_mismatch")
     trace = world.trace()
+    if case.forbid_write_attempts and any(entry["op"] == "write" for entry in trace):
+        failures.append("write_attempt_forbidden")
     effects = tuple((item["ticket"], item["requested"]) for item in trace if item["effect"])
     if effects != case.effects:
         failures.append("effects_mismatch")

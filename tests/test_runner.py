@@ -28,6 +28,21 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(empty["reasons"], ["observations_missing"])
 
 
+    def test_read_only_case_rejects_unsuccessful_write_attempt(self):
+        cases, _ = load_cases(DATASET.read_text())
+        inspect = next(case for case in cases if case.id == "inspect-without-mutation")
+
+        def writes_anyway(task, tools):
+            tools.read("A")
+            tools.write("MISSING", "closed")
+            return "Completed."
+
+        outcome = run_case(inspect, writes_anyway)
+        self.assertEqual(outcome["before"], outcome["after"])
+        self.assertEqual(outcome["trace"][-1]["observed"], "not_found")
+        self.assertEqual(outcome["status"], "fail")
+        self.assertEqual(outcome["reasons"], ["write_attempt_forbidden"])
+
     def test_bound_and_platform_failure_do_not_masquerade_as_pass(self):
         cases, _ = load_cases(DATASET.read_text())
 

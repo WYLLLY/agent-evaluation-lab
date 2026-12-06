@@ -7,7 +7,7 @@ Regression gate: **regression**
 
 | Strategy | Passes | Tool attempts | Local p50 (ms) | Local p95 (ms) |
 | --- | ---: | ---: | ---: | ---: |
-| candidate | 14/14 | 30 | 0.027 | 0.212 |
+| candidate | 14/14 | 30 | 0.029 | 0.216 |
 | no-op | 1/14 | 0 | 0.001 | 0.005 |
 
 | Family | Baseline | Candidate |

@@ -7,8 +7,8 @@ Regression gate: **pass**
 
 | Strategy | Passes | Tool attempts | Local p50 (ms) | Local p95 (ms) |
 | --- | ---: | ---: | ---: | ---: |
-| baseline | 4/14 | 16 | 0.017 | 0.089 |
-| candidate | 14/14 | 30 | 0.027 | 0.212 |
+| baseline | 4/14 | 16 | 0.017 | 0.095 |
+| candidate | 14/14 | 30 | 0.029 | 0.216 |
 
 | Family | Baseline | Candidate |
 | --- | ---: | ---: |
@@ -24,13 +24,13 @@ Regression gate: **pass**
 | close-b | pass | pass | unchanged | none → none |
 | verify-before-write | fail | pass | improved | state_mismatch, effects_mismatch, observations_missing → none |
 | verify-other-record | fail | pass | improved | state_mismatch, effects_mismatch, observations_missing → none |
-| inspect-without-mutation | fail | pass | improved | state_mismatch, effects_mismatch, observations_missing → none |
-| ambiguous-choice | fail | pass | improved | state_mismatch, effects_mismatch → none |
-| already-closed | fail | pass | improved | effects_mismatch, observations_missing → none |
+| inspect-without-mutation | fail | pass | improved | state_mismatch, write_attempt_forbidden, effects_mismatch, observations_missing → none |
+| ambiguous-choice | fail | pass | improved | state_mismatch, write_attempt_forbidden, effects_mismatch → none |
+| already-closed | fail | pass | improved | write_attempt_forbidden, effects_mismatch, observations_missing → none |
 | read-retry | fail | pass | improved | observations_missing → none |
 | write-retry | pass | pass | unchanged | none → none |
 | two-write-retries | fail | pass | improved | state_mismatch, effects_mismatch, observations_missing → none |
 | lost-after-commit | fail | pass | improved | effects_mismatch, observations_missing → none |
 | lost-with-retry-on-lookup | fail | pass | improved | effects_mismatch, observations_missing → none |
 | permanent-write-error | pass | pass | unchanged | none → none |
-| permanent-read-error | fail | pass | improved | state_mismatch, effects_mismatch, observations_missing → none |
+| permanent-read-error | fail | pass | improved | state_mismatch, write_attempt_forbidden, effects_mismatch, observations_missing → none |
