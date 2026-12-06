@@ -1,0 +1,28 @@
+name: Agent evaluation
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - name: Run evaluation and verify negative control
+        shell: bash
+        run: |
+          python -m agent_eval_lab run --strategy baseline --output output/baseline.json
+          python -m agent_eval_lab run --strategy candidate --output output/candidate.json
+          python -m agent_eval_lab run --strategy no-op --output output/no-op.json
+          python -m agent_eval_lab compare output/baseline.json output/candidate.json --markdown output/comparison.md --json output/comparison.json
+          result=0
+          python -m agent_eval_lab compare output/candidate.json output/no-op.json || result=$?
+          test "$result" -eq 1

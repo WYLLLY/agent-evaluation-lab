@@ -25,6 +25,7 @@ class Case:
     expected: dict[str, str]
     effects: tuple[Effect, ...]
     faults: tuple[tuple[str, str], ...]
+    observations: tuple[tuple[str, str, str], ...] = ()
 
 
 def digest(value: object) -> str:
@@ -77,7 +78,7 @@ def load_cases(raw: str) -> tuple[tuple[Case, ...], str]:
     seen = set()
     cases = []
     for row in obj["cases"]:
-        fields = {"id", "family", "task", "initial", "expected", "effects", "faults"}
+        fields = {"id", "family", "task", "initial", "expected", "effects", "faults", "observations"}
         if not isinstance(row, dict) or set(row) != fields:
             raise ContractError("unexpected scenario fields")
         key, family, task = row["id"], row["family"], row["task"]
@@ -92,11 +93,18 @@ def load_cases(raw: str) -> tuple[tuple[Case, ...], str]:
                          and v in STATUSES, "effects")
         faults = _pairs(row["faults"], lambda op, kind: op in ("read", "write") and kind in FAULTS
                         and (kind != "lost" or op == "write"), "faults")
+        observations = row["observations"]
+        if not isinstance(observations, list) or len(observations) > 16 or any(
+            not isinstance(entry, list) or len(entry) != 3 or entry[0] not in ("read", "write")
+            or not isinstance(entry[1], str) or entry[1] not in initial
+            or entry[2] not in (STATUSES + FAULTS + ("not_found",)) for entry in observations
+        ):
+            raise ContractError(f"{key}: invalid observations")
         final = dict(initial)
         final.update(changes)
         if final != expected:
             raise ContractError(f"{key}: effects inconsistent with expected state")
-        cases.append(Case(key, family, task, initial, expected, changes, faults))
+        cases.append(Case(key, family, task, initial, expected, changes, faults, tuple(map(tuple, observations))))
         seen.add(key)
     return tuple(cases), digest(obj)
 
@@ -177,7 +185,11 @@ def score(case: Case, world: World) -> tuple[str, ...]:
     failures = []
     if world.snapshot() != case.expected:
         failures.append("state_mismatch")
-    effects = tuple((item["ticket"], item["requested"]) for item in world.trace() if item["effect"])
+    trace = world.trace()
+    effects = tuple((item["ticket"], item["requested"]) for item in trace if item["effect"])
     if effects != case.effects:
         failures.append("effects_mismatch")
+    observed = ((entry["op"], entry["ticket"], entry["observed"]) for entry in trace)
+    if any(not any(actual == required for actual in observed) for required in case.observations):
+        failures.append("observations_missing")
     return tuple(failures)

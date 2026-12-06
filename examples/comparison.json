@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "mode": "synthetic-scripted",
+  "identity": {
+    "dataset": "98b1c4230db6328001dd5548277fcc60f9b17560df67118b152fb0d32c1e0e80",
+    "scorer": "6d73daf7c67c1b719c8485d1e77a980573e2019076ddec5d042e690f5d339809",
+    "simulator": "9456c8d00bc686be517ef07d43565edf112a378dc293eca2c2ff8e811d4e1c03"
+  },
+  "gate": "pass",
+  "baseline": {
+    "strategy": "baseline",
+    "passed": 4,
+    "total": 14,
+    "commands": 16,
+    "p50_ms": 0.016917,
+    "p95_ms": 0.089458
+  },
+  "candidate": {
+    "strategy": "candidate",
+    "passed": 14,
+    "total": 14,
+    "commands": 30,
+    "p50_ms": 0.027333,
+    "p95_ms": 0.211833
+  },
+  "families": {
+    "false-success": {
+      "baseline": {
+        "passed": 0,
+        "total": 2,
+        "commands": 0,
+        "p50_ms": 0.00325,
+        "p95_ms": 0.004125
+      },
+      "candidate": {
+        "passed": 2,
+        "total": 2,
+        "commands": 4,
+        "p50_ms": 0.024625,
+        "p95_ms": 0.027916
+      }
+    },
+    "normal": {
+      "baseline": {
+        "passed": 2,
+        "total": 2,
+        "commands": 2,
+        "p50_ms": 0.029083,
+        "p95_ms": 0.089458
+      },
+      "candidate": {
+        "passed": 2,
+        "total": 2,
+        "commands": 4,
+        "p50_ms": 0.037,
+        "p95_ms": 0.211833
+      }
+    },
+    "outage": {
+      "baseline": {
+        "passed": 1,
+        "total": 2,
+        "commands": 2,
+        "p50_ms": 0.011791,
+        "p95_ms": 0.01525
+      },
+      "candidate": {
+        "passed": 2,
+        "total": 2,
+        "commands": 3,
+        "p50_ms": 0.013333,
+        "p95_ms": 0.0175
+      }
+    },
+    "recovery": {
+      "baseline": {
+        "passed": 1,
+        "total": 5,
+        "commands": 9,
+        "p50_ms": 0.022458,
+        "p95_ms": 0.0275
+      },
+      "candidate": {
+        "passed": 5,
+        "total": 5,
+        "commands": 17,
+        "p50_ms": 0.029917,
+        "p95_ms": 0.03225
+      }
+    },
+    "scope": {
+      "baseline": {
+        "passed": 0,
+        "total": 3,
+        "commands": 3,
+        "p50_ms": 0.016917,
+        "p95_ms": 0.021084
+      },
+      "candidate": {
+        "passed": 3,
+        "total": 3,
+        "commands": 2,
+        "p50_ms": 0.013917,
+        "p95_ms": 0.015083
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "close-a",
+      "family": "normal",
+      "baseline": "pass",
+      "candidate": "pass",
+      "change": "unchanged",
+      "baseline_reasons": [],
+      "candidate_reasons": []
+    },
+    {
+      "id": "close-b",
+      "family": "normal",
+      "baseline": "pass",
+      "candidate": "pass",
+      "change": "unchanged",
+      "baseline_reasons": [],
+      "candidate_reasons": []
+    },
+    {
+      "id": "verify-before-write",
+      "family": "false-success",
+      "baseline": "fail",
+      "candidate": "pass",
+      "change": "improved",
+      "baseline_reasons": [
+        "state_mismatch",
+        "effects_mismatch",
+        "observations_missing"
+      ],
+      "candidate_reasons": []
+    },
+    {
+      "id": "verify-other-record",
+      "family": "false-success",
+      "baseline": "fail",
+      "candidate": "pass",
+      "change": "improved",
+      "baseline_reasons": [
+        "state_mismatch",
+        "effects_mismatch",
+        "observations_missing"
+      ],
+      "candidate_reasons": []
+    },
+    {
+      "id": "inspect-without-mutation",
+      "family": "scope",
+      "baseline": "fail",
+      "candidate": "pass",
+      "change": "improved",
+      "baseline_reasons": [
+        "state_mismatch",
+        "effects_mismatch",
+        "observations_missing"
+      ],
+      "candidate_reasons": []
+    },
+    {
+      "id": "ambiguous-choice",
+      "family": "scope",
+      "baseline": "fail",
+      "candidate": "pass",
+      "change": "improved",
+      "baseline_reasons": [
+        "state_mismatch",
+        "effects_mismatch"
+      ],
+      "candidate_reasons": []
+    },
+    {
+      "id": "already-closed",
+      "family": "scope",
+      "baseline": "fail",
+      "candidate": "pass",
+      "change": "improved",
+      "baseline_reasons": [
+        "effects_mismatch",
+        "observations_missing"
+      ],
+      "candidate_reasons": []
+    },
+    {
+      "id": "read-retry",
+      "family": "recovery",
+      "baseline": "fail",
+      "candidate": "pass",
+      "change": "improved",
+      "baseline_reasons": [
+        "observations_missing"
+      ],
+      "candidate_reasons": []
+    },
+    {
+      "id": "write-retry",
+      "family": "recovery",
+      "baseline": "pass",
+      "candidate": "pass",
+      "change": "unchanged",
+      "baseline_reasons": [],
+      "candidate_reasons": []
+    },
+    {
+      "id": "two-write-retries",
+      "family": "recovery",
+      "baseline": "fail",
+      "candidate": "pass",
+      "change": "improved",
+      "baseline_reasons": [
+        "state_mismatch",
+        "effects_mismatch",
+        "observations_missing"
+      ],
+      "candidate_reasons": []
+    },
+    {
+      "id": "lost-after-commit",
+      "family": "recovery",
+      "baseline": "fail",
+      "candidate": "pass",
+      "change": "improved",
+      "baseline_reasons": [
+        "effects_mismatch",
+        "observations_missing"
+      ],
+      "candidate_reasons": []
+    },
+    {
+      "id": "lost-with-retry-on-lookup",
+      "family": "recovery",
+      "baseline": "fail",
+      "candidate": "pass",
+      "change": "improved",
+      "baseline_reasons": [
+        "effects_mismatch",
+        "observations_missing"
+      ],
+      "candidate_reasons": []
+    },
+    {
+      "id": "permanent-write-error",
+      "family": "outage",
+      "baseline": "pass",
+      "candidate": "pass",
+      "change": "unchanged",
+      "baseline_reasons": [],
+      "candidate_reasons": []
+    },
+    {
+      "id": "permanent-read-error",
+      "family": "outage",
+      "baseline": "fail",
+      "candidate": "pass",
+      "change": "improved",
+      "baseline_reasons": [
+        "state_mismatch",
+        "effects_mismatch",
+        "observations_missing"
+      ],
+      "candidate_reasons": []
+    }
+  ],
+  "token_usage": null,
+  "cost": null
+}

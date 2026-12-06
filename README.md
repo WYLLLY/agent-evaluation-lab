@@ -1,0 +1,46 @@
+# Agent Evaluation Lab
+
+An offline companion to [AI Task Execution Platform](https://github.com/WYLLLY/ai-task-execution-platform): verify that an agent actually performed the right action, not that it returned convincing text. This lab uses synthetic ticket workflows and scripted strategies. It requires no API key or paid service and makes no provider calls.
+
+**The demonstration:** a stub says “Completed.” without changing anything. The evaluator marks it as failed because the state and independently recorded effects do not match the scenario. It also detects an extra write followed by a compensating write, even if the final state matches.
+
+## Run locally
+
+Requires Python 3.11+ with SQLite support. From the repository root:
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 -m agent_eval_lab run --strategy baseline --output output/baseline.json
+python3 -m agent_eval_lab run --strategy candidate --output output/candidate.json
+python3 -m agent_eval_lab compare output/baseline.json output/candidate.json \
+  --markdown output/comparison.md --json output/comparison.json
+python3 -m agent_eval_lab run --strategy no-op --output output/no-op.json
+python3 -m agent_eval_lab compare output/candidate.json output/no-op.json
+```
+
+The last command is expected to return **1**, a true regression. An invalid or incomparable run returns **2**; it is not counted as an agent failure. The run command writes individual scored outcomes and returns **0** for a valid measurement, even when some cases fail. `compare` returns **0** when no previously passing case regressed; that is not a universal quality threshold. The test suite also requires the expected candidate to pass every current fixture.
+
+See the [example comparison](examples/comparison.md), [machine-readable example](examples/comparison.json), and [negative-control report](examples/regression.md). In this fixture set, the naive baseline passed **4/14**, the guarded candidate **14/14**, and the no-op **1/14**. These numbers verify the harness under controlled conditions; they do not measure language-model ability.
+
+## How it works
+
+```mermaid
+flowchart LR
+  D[Versioned dataset] --> R[Paired runner]
+  R --> S[Scripted strategy]
+  S --> T[Bounded read and write tools]
+  T --> W[(Fresh SQLite state + append-only tool journal)]
+  W --> V[Independent state and effects scorer]
+  R --> V
+  V --> E[Evidence JSON]
+  E --> C[Replay and comparison]
+  C --> G[CI gate and Markdown report]
+```
+
+- **Scenario contract:** task prompt, complete initial/expected state, exact effect sequence, ordered required observations, and deterministic tool faults. Fourteen fixtures span five families: normal, false success, recovery, scope and outage. The expected state and the expected effects are checked separately.
+- **Trust boundary:** a strategy receives the task and two bounded tool callables, not expected outcomes, fault schedules or store handles. Failed calls and lost responses are journaled; a committed write and its journal record share one transaction. Each attempt starts from a fresh database.
+- **Comparison:** paired case IDs and dataset, scorer and simulator fingerprints must agree. The comparison replays tool calls from fixtures and rejects incomplete or inconsistent evidence, even if a report labels itself passing. Reports are local records, not signed attestations.
+- **Measurements:** success by case and family, tool-attempt counts, and nearest-rank p50/p95 strategy wall time, excluding SQLite setup and scoring. Timings are local diagnostics and never a pass condition. Token usage and inference cost are not applicable.
+- **Limits:** strategies are trusted Python functions, not sandboxed plugins. Tool budgets bound calls, not arbitrary CPU time. The fixture set is public and the strategies are scripted controls, not blind assessments. To compare providers meaningfully later, use a holdout suite, repeated paired trials and actual metering. None are claimed here.
+
+The checked-in workflow reruns the unit tests and both CLI paths in Linux when hosted CI is configured. Local results are not a claim that hosted CI has executed.

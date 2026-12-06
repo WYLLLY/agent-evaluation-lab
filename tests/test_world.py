@@ -29,7 +29,7 @@ class WorldTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             load_cases('{"version":1,"cases":[{"id":"a","family":"test","task":"x",'
                        '"initial":{"A":"open"},"expected":{"A":"closed"},'
-                       '"effects":[],"faults":[]}]}')
+                       '"effects":[],"faults":[],"observations":[]}]}')
 
     def test_dataset_rejects_duplicate_json_key_and_invalid_version_type(self):
         for raw in ('{"version":1,"version":1,"cases":[]}', '{"version":true,"cases":[]}'):

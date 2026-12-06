@@ -22,6 +22,11 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(wrong["message"], "Completed.")
         self.assertFalse(wrong["trace"])
         self.assertEqual([x["before"] for x in good["cases"]], [x["before"] for x in bad["cases"]])
+        inspect = next(case for case in cases if case.id == "inspect-without-mutation")
+        empty = run_case(inspect, STRATEGIES["no-op"])
+        self.assertEqual(empty["status"], "fail")
+        self.assertEqual(empty["reasons"], ["observations_missing"])
+
 
     def test_bound_and_platform_failure_do_not_masquerade_as_pass(self):
         cases, _ = load_cases(DATASET.read_text())

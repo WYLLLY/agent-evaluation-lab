@@ -63,16 +63,21 @@ def run_case(case: Case, strategy: Strategy, *, limit: int = DEFAULT_LIMIT) -> d
         }
 
 
-def run_suite(cases: tuple[Case, ...], fingerprint: str, strategy_name: str) -> dict:
+def identity(fingerprint: str) -> dict[str, str]:
     code_fingerprint = sha256(Path(core.__file__).read_bytes()).hexdigest()
     runner_fingerprint = sha256(Path(__file__).read_bytes()).hexdigest()
     return {
+        "dataset": fingerprint,
+        "scorer": code_fingerprint,
+        "simulator": digest({"world": code_fingerprint, "runner": runner_fingerprint,
+                             "command_limit": DEFAULT_LIMIT, "fault_mode": "fixture-order"}),
+    }
+
+
+def run_suite(cases: tuple[Case, ...], fingerprint: str, strategy_name: str) -> dict:
+    return {
         "version": 1, "strategy": strategy_name, "mode": "synthetic-scripted",
-        "identity": {
-            "dataset": fingerprint, "scorer": code_fingerprint,
-            "simulator": digest({"world": code_fingerprint, "runner": runner_fingerprint,
-                                 "command_limit": DEFAULT_LIMIT, "fault_mode": "fixture-order"}),
-        },
+        "identity": identity(fingerprint),
         "token_usage": None, "cost": None,
         "cases": [run_case(case, STRATEGIES[strategy_name]) for case in cases],
     }
