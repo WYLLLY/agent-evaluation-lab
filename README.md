@@ -49,4 +49,4 @@ The checked-in workflow reruns the unit tests and both CLI paths in Linux when h
 
 - [Independent plan review and milestones](docs/plan.md)
 - [AI Task Execution capture and replay](docs/upstream-replay.md)
-- [Project walkthrough in French](docs/presentation-fr.md)
+- [Project walkthrough and development workflow](docs/walkthrough.md)
