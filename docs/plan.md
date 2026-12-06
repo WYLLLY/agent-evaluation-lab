@@ -2,7 +2,7 @@
 
 **Purpose.** An offline companion to AI Task Execution. Show that an agent's claim and the actual resulting state can disagree. A passing run requires the correct outcome and no unintended effects, not a persuasive final message.
 
-**V1 boundary.** Python CLI, typed domain records, JSON scenarios, SQLite world and independent effect journal, pytest, deterministic local GitHub Actions workflow definition. Isolated synthetic data only. No live model, credentials, spend, external side effects, CV change or publishing. Scripted strategies measure the scenarios and test harness, not model intelligence. Real-provider metrics and comparative claims are out of scope.
+**V1 boundary.** Python CLI, typed domain records, JSON scenarios, SQLite world and independent effect journal, standard-library unittest (upstream integration uses pytest), deterministic local GitHub Actions workflow definition. Isolated synthetic data only. No live model, credentials, spend, external side effects, CV change or publishing. Scripted strategies measure the scenarios and test harness, not model intelligence. Real-provider metrics and comparative claims are out of scope.
 
 ```mermaid
 flowchart LR

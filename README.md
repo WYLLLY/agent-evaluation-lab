@@ -44,3 +44,9 @@ flowchart LR
 - **Limits:** strategies are trusted Python functions, not sandboxed plugins. Tool budgets bound calls, not arbitrary CPU time. The fixture set is public and the strategies are scripted controls, not blind assessments. To compare providers meaningfully later, use a holdout suite, repeated paired trials and actual metering. None are claimed here.
 
 The checked-in workflow reruns the unit tests and both CLI paths in Linux when hosted CI is configured. Local results are not a claim that hosted CI has executed.
+
+## Plan and companion bridge
+
+- [Independent plan review and milestones](docs/plan.md)
+- [AI Task Execution capture and replay](docs/upstream-replay.md)
+- [Project walkthrough in French](docs/presentation-fr.md)

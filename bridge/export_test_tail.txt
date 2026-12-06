@@ -1,0 +1,42 @@
+    # Constrained export from the real, isolated upstream E2E run.
+    import hashlib
+    import json
+    import os
+    from pathlib import Path
+    from uuid import UUID
+
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    demo_dsn = (Path(os.environ["TEST_SECRETS_DIR"]) / "demo_database_url").read_text().strip()
+    engine = create_async_engine(demo_dsn)
+    try:
+        async with engine.connect() as c:
+            await c.execute(text("SET TRANSACTION READ ONLY"))
+            all_effects = (
+                await c.execute(text("SELECT operation, effect_id, payload_hash, payload FROM report_effects"))
+            ).all()
+            journal = (
+                await c.execute(text("SELECT operation, payload_hash FROM invocation_journal ORDER BY sequence"))
+            ).all()
+    finally:
+        await engine.dispose()
+    assert len(all_effects) == 1
+    operation, effect_id, observed_hash, stored_payload = all_effects[0]
+    assert operation == UUID(result["operation"])
+    assert effect_id == UUID(result["effect_id"])
+    assert observed_hash == hashlib.sha256(stored_payload).hexdigest()
+    assert len(journal) >= 1
+    assert all(row.operation == operation and row.payload_hash == observed_hash for row in journal)
+    evidence = {
+        "schema_version": 1,
+        "source_commit": "3b296351ef225bd94217d348e6f4516fde8b6b60",
+        "scenario": "worker-restart-lost-final-response",
+        "mode": "local-synthetic-model",
+        "task_state": "succeeded",
+        "effect_count": len(all_effects),
+        "invocation_count": len(journal),
+        "payload_digest_verified": True,
+        "journal_agrees": True,
+        "task_receipt_agrees": True,
+    }
+    print("ATP_REPLAY_EVIDENCE=" + json.dumps(evidence, sort_keys=True))

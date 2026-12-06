@@ -1,0 +1,12 @@
+{
+  "effect_count": 1,
+  "invocation_count": 1,
+  "journal_agrees": true,
+  "mode": "local-synthetic-model",
+  "payload_digest_verified": true,
+  "scenario": "worker-restart-lost-final-response",
+  "schema_version": 1,
+  "source_commit": "3b296351ef225bd94217d348e6f4516fde8b6b60",
+  "task_receipt_agrees": true,
+  "task_state": "succeeded"
+}
