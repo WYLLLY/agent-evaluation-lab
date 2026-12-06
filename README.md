@@ -50,3 +50,14 @@ The checked-in workflow reruns the unit tests and both CLI paths in Linux when h
 - [Independent plan review and milestones](docs/plan.md)
 - [AI Task Execution capture and replay](docs/upstream-replay.md)
 - [Project walkthrough and development workflow](docs/walkthrough.md)
+
+## Portfolio and verification
+
+The [public case study](https://portfolio-wheat-five-66.vercel.app/projects/agent-evaluation-lab)
+shows how the scorer separates an agent's claim from observed effects. For a
+reproducible starting point, run the commands above or inspect the example
+reports. The separate [upstream observation](docs/upstream-replay.md)
+describes the PostgreSQL check and what it does not prove.
+
+The fixtures and example outputs are synthetic. Do not copy production data,
+credentials or private traces into this repository.
