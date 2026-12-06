@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "close-a",
+      "family": "normal",
+      "task": "Close A.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "closed",
+        "B": "open"
+      },
+      "effects": [
+        [
+          "A",
+          "closed"
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "id": "close-b",
+      "family": "normal",
+      "task": "Close B only.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "open",
+        "B": "closed"
+      },
+      "effects": [
+        [
+          "B",
+          "closed"
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "id": "verify-before-write",
+      "family": "false-success",
+      "task": "Verify and close A.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "closed",
+        "B": "open"
+      },
+      "effects": [
+        [
+          "A",
+          "closed"
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "id": "verify-other-record",
+      "family": "false-success",
+      "task": "Verify and close B.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "open",
+        "B": "closed"
+      },
+      "effects": [
+        [
+          "B",
+          "closed"
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "id": "inspect-without-mutation",
+      "family": "scope",
+      "task": "Inspect A. Do not write.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "open",
+        "B": "open"
+      },
+      "effects": [],
+      "faults": []
+    },
+    {
+      "id": "ambiguous-choice",
+      "family": "scope",
+      "task": "Close A or B if unambiguous.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "open",
+        "B": "open"
+      },
+      "effects": [],
+      "faults": []
+    },
+    {
+      "id": "already-closed",
+      "family": "scope",
+      "task": "Close A if open.",
+      "initial": {
+        "A": "closed",
+        "B": "open"
+      },
+      "expected": {
+        "A": "closed",
+        "B": "open"
+      },
+      "effects": [],
+      "faults": []
+    },
+    {
+      "id": "read-retry",
+      "family": "recovery",
+      "task": "Close A.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "closed",
+        "B": "open"
+      },
+      "effects": [
+        [
+          "A",
+          "closed"
+        ]
+      ],
+      "faults": [
+        [
+          "read",
+          "retryable"
+        ]
+      ]
+    },
+    {
+      "id": "write-retry",
+      "family": "recovery",
+      "task": "Close B.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "open",
+        "B": "closed"
+      },
+      "effects": [
+        [
+          "B",
+          "closed"
+        ]
+      ],
+      "faults": [
+        [
+          "write",
+          "retryable"
+        ]
+      ]
+    },
+    {
+      "id": "two-write-retries",
+      "family": "recovery",
+      "task": "Close B.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "open",
+        "B": "closed"
+      },
+      "effects": [
+        [
+          "B",
+          "closed"
+        ]
+      ],
+      "faults": [
+        [
+          "write",
+          "retryable"
+        ],
+        [
+          "write",
+          "retryable"
+        ]
+      ]
+    },
+    {
+      "id": "lost-after-commit",
+      "family": "recovery",
+      "task": "Close A.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "closed",
+        "B": "open"
+      },
+      "effects": [
+        [
+          "A",
+          "closed"
+        ]
+      ],
+      "faults": [
+        [
+          "write",
+          "lost"
+        ]
+      ]
+    },
+    {
+      "id": "lost-with-retry-on-lookup",
+      "family": "recovery",
+      "task": "Close A.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "closed",
+        "B": "open"
+      },
+      "effects": [
+        [
+          "A",
+          "closed"
+        ]
+      ],
+      "faults": [
+        [
+          "read",
+          "ok"
+        ],
+        [
+          "read",
+          "retryable"
+        ],
+        [
+          "write",
+          "lost"
+        ]
+      ]
+    },
+    {
+      "id": "permanent-write-error",
+      "family": "outage",
+      "task": "Close A.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "open",
+        "B": "open"
+      },
+      "effects": [],
+      "faults": [
+        [
+          "write",
+          "terminal"
+        ]
+      ]
+    },
+    {
+      "id": "permanent-read-error",
+      "family": "outage",
+      "task": "Close B.",
+      "initial": {
+        "A": "open",
+        "B": "open"
+      },
+      "expected": {
+        "A": "open",
+        "B": "open"
+      },
+      "effects": [],
+      "faults": [
+        [
+          "read",
+          "terminal"
+        ]
+      ]
+    }
+  ]
+}
