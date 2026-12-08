@@ -61,3 +61,7 @@ describes the PostgreSQL check and what it does not prove.
 
 The fixtures and example outputs are synthetic. Do not copy production data,
 credentials or private traces into this repository.
+
+The offline CLI reads at most 8 MiB per dataset and 32 MiB per input report.
+Larger inputs are rejected before parsing. The separate replay bridge
+keeps its 16 KiB evidence limit.

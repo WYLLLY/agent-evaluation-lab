@@ -4,6 +4,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from agent_eval_lab.__main__ import main
 
 from agent_eval_lab.core import ContractError, load_cases
 from agent_eval_lab.reporting import compare
@@ -37,6 +40,19 @@ class ReportTests(unittest.TestCase):
                     right["cases"][0]["trace"] = [{}]
                 with self.assertRaises(ContractError):
                     compare(left, right, self.cases, self.fingerprint)
+
+    def test_input_limits_reject_oversized_files_without_writing_output(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            large, output = root / "input.json", root / "out.json"
+            large.write_text("   {}")
+            with patch("agent_eval_lab.__main__.MAX_DATASET_BYTES", 4):
+                self.assertEqual(main(["run", "--dataset", str(large), "--strategy",
+                                       "baseline", "--output", str(output)]), 2)
+            with patch("agent_eval_lab.__main__.MAX_REPORT_BYTES", 4):
+                self.assertEqual(main(["compare", str(large), str(large),
+                                       "--json", str(output)]), 2)
+            self.assertFalse(output.exists())
 
     def test_positive_negative_and_bad_evidence_through_entrypoint(self):
         def cli(*args):

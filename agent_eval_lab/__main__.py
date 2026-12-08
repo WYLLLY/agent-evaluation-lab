@@ -11,6 +11,16 @@ from .runner import run_suite
 from .strategies import STRATEGIES
 
 DEFAULT_DATASET = Path("fixtures/scenarios.v1.json")
+MAX_DATASET_BYTES = 8 * 1024**2
+MAX_REPORT_BYTES = 32 * 1024**2
+
+
+def _read_utf8(path: Path, limit: int, kind: str) -> str:
+    with path.open("rb") as source:
+        payload = source.read(limit + 1)
+    if len(payload) > limit:
+        raise ContractError(f"{kind} exceeds {limit} bytes")
+    return payload.decode("utf-8")
 
 
 def write(path: Path, content: str) -> None:
@@ -37,7 +47,7 @@ def main(args=None) -> int:
     diff.add_argument("--json", type=Path)
     options = parser.parse_args(args)
     try:
-        cases, fingerprint = load_cases(options.dataset.read_text(encoding="utf-8"))
+        cases, fingerprint = load_cases(_read_utf8(options.dataset, MAX_DATASET_BYTES, "dataset"))
         if options.command == "run":
             if options.output.resolve() == options.dataset.resolve():
                 raise ContractError("refusing to overwrite dataset")
@@ -50,7 +60,10 @@ def main(args=None) -> int:
         outputs = [p.resolve() for p in (options.markdown, options.json) if p]
         if len(set(outputs)) != len(outputs) or any(p in inputs for p in outputs):
             raise ContractError("refusing to overwrite inputs or reuse output paths")
-        left, right = [strict_load(p.read_text(encoding="utf-8")) for p in (options.baseline, options.candidate)]
+        left, right = [
+            strict_load(_read_utf8(p, MAX_REPORT_BYTES, "report"))
+            for p in (options.baseline, options.candidate)
+        ]
         comparison = compare(left, right, cases, fingerprint)
         result = markdown(comparison)
         if options.markdown:
