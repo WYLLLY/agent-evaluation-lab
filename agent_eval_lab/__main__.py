@@ -43,6 +43,7 @@ def main(args=None) -> int:
     diff.add_argument("baseline", type=Path)
     diff.add_argument("candidate", type=Path)
     diff.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
+    diff.add_argument("--require-pass", action="append", default=[], metavar="CASE_ID")
     diff.add_argument("--markdown", type=Path)
     diff.add_argument("--json", type=Path)
     options = parser.parse_args(args)
@@ -64,7 +65,7 @@ def main(args=None) -> int:
             strict_load(_read_utf8(p, MAX_REPORT_BYTES, "report"))
             for p in (options.baseline, options.candidate)
         ]
-        comparison = compare(left, right, cases, fingerprint)
+        comparison = compare(left, right, cases, fingerprint, required_pass=tuple(options.require_pass))
         result = markdown(comparison)
         if options.markdown:
             write(options.markdown, result)

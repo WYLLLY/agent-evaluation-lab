@@ -4,11 +4,12 @@ Synthetic scripted strategies; not a benchmark of language models.
 Token usage and inference cost: not applicable. Timings are local diagnostics only.
 
 Regression gate: **pass**
+Candidate failures remaining: **0**.
 
 | Strategy | Passes | Tool attempts | Local p50 (ms) | Local p95 (ms) |
 | --- | ---: | ---: | ---: | ---: |
-| baseline | 4/14 | 16 | 0.017 | 0.095 |
-| candidate | 14/14 | 30 | 0.029 | 0.216 |
+| baseline | 4/14 | 16 | 0.000 | 0.000 |
+| candidate | 14/14 | 30 | 0.000 | 0.000 |
 
 | Family | Baseline | Candidate |
 | --- | ---: | ---: |
@@ -34,3 +35,5 @@ Regression gate: **pass**
 | lost-with-retry-on-lookup | fail | pass | improved | effects_mismatch, observations_missing → none |
 | permanent-write-error | pass | pass | unchanged | none → none |
 | permanent-read-error | fail | pass | improved | state_mismatch, write_attempt_forbidden, effects_mismatch, observations_missing → none |
+
+Example timings are normalized to zero for reproducibility.

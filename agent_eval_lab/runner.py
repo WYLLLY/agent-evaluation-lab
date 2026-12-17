@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from time import perf_counter_ns
 
-from . import core
+from . import core, strategies
 from .core import Case, ContractError, World, digest, score
 from .strategies import STRATEGIES, Strategy, Tools
 
@@ -69,6 +69,7 @@ def identity(fingerprint: str) -> dict[str, str]:
     return {
         "dataset": fingerprint,
         "scorer": code_fingerprint,
+        "strategies": sha256(Path(strategies.__file__).read_bytes()).hexdigest(),
         "simulator": digest({"world": code_fingerprint, "runner": runner_fingerprint,
                              "command_limit": DEFAULT_LIMIT, "fault_mode": "fixture-order"}),
     }
