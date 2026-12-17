@@ -20,7 +20,7 @@ python3 -m agent_eval_lab compare output/candidate.json output/no-op.json
 
 The last command is expected to return **1**, a true regression. An invalid or incomparable run returns **2**; it is not counted as an agent failure. The run command writes individual scored outcomes and returns **0** for a valid measurement, even when some cases fail. `compare` returns **0** when no previously passing case regressed; that is not a universal quality threshold. The report shows remaining failures. Pass `--require-pass CASE_ID` for each case that must succeed even if it already failed in the baseline. Comparisons rerun the built-in strategy against each fixture and exclude timing from evidence matching. Regenerate older run files to include the current strategy source fingerprint.
 
-See the [example comparison](examples/comparison.md), [machine-readable example](examples/comparison.json), and [negative-control report](examples/regression.md). In this fixture set, the naive baseline passed **4/14**, the guarded candidate **14/14**, and the no-op **1/14**. These numbers verify the harness under controlled conditions; they do not measure language-model ability.
+See the [example comparison](examples/comparison.md), [machine-readable example](examples/comparison.json), and [negative-control report](examples/regression.md). In this fixture set, the naive baseline passed **4/14**, the guarded candidate **14/14**, and the no-op **1/14**. These numbers verify the harness under controlled conditions; they do not measure language-model ability. The checked-in examples normalize timings to zero; regenerate them with `python3 -m examples.regenerate`.
 
 ## How it works
 

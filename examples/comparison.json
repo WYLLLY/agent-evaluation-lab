@@ -4,104 +4,118 @@
   "identity": {
     "dataset": "1df176a0ceee8d0ba53c9b2a6de7dda7717feccbf0891a4868d8774fbfbb5165",
     "scorer": "64fd14aeb058a4ff036c615d8d7a0a596cf2a7c5551316833f63aa519f098db7",
-    "simulator": "472f036bd2587a8c18cb8c73508eef33ccb87a4dbbe9d420d80fc89ff99ec685"
+    "strategies": "88b476c30c7d82f482068501a91f699dae35662f62eeac25ba8f3127bc201452",
+    "simulator": "7550b8a244e8834cb9231965682ec11b4db19b2ccf7edad1c1da78b4e174af82"
   },
   "gate": "pass",
+  "required_failures": [],
   "baseline": {
     "strategy": "baseline",
     "passed": 4,
+    "failed": 10,
     "total": 14,
     "commands": 16,
-    "p50_ms": 0.01725,
-    "p95_ms": 0.095167
+    "p50_ms": 0.0,
+    "p95_ms": 0.0
   },
   "candidate": {
     "strategy": "candidate",
     "passed": 14,
+    "failed": 0,
     "total": 14,
     "commands": 30,
-    "p50_ms": 0.028625,
-    "p95_ms": 0.215958
+    "p50_ms": 0.0,
+    "p95_ms": 0.0
   },
   "families": {
     "false-success": {
       "baseline": {
         "passed": 0,
+        "failed": 2,
         "total": 2,
         "commands": 0,
-        "p50_ms": 0.002958,
-        "p95_ms": 0.004084
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
       },
       "candidate": {
         "passed": 2,
+        "failed": 0,
         "total": 2,
         "commands": 4,
-        "p50_ms": 0.027958,
-        "p95_ms": 0.059458
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
       }
     },
     "normal": {
       "baseline": {
         "passed": 2,
+        "failed": 0,
         "total": 2,
         "commands": 2,
-        "p50_ms": 0.029583,
-        "p95_ms": 0.095167
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
       },
       "candidate": {
         "passed": 2,
+        "failed": 0,
         "total": 2,
         "commands": 4,
-        "p50_ms": 0.037583,
-        "p95_ms": 0.215958
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
       }
     },
     "outage": {
       "baseline": {
         "passed": 1,
+        "failed": 1,
         "total": 2,
         "commands": 2,
-        "p50_ms": 0.011792,
-        "p95_ms": 0.014958
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
       },
       "candidate": {
         "passed": 2,
+        "failed": 0,
         "total": 2,
         "commands": 3,
-        "p50_ms": 0.012708,
-        "p95_ms": 0.017917
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
       }
     },
     "recovery": {
       "baseline": {
         "passed": 1,
+        "failed": 4,
         "total": 5,
         "commands": 9,
-        "p50_ms": 0.021875,
-        "p95_ms": 0.024584
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
       },
       "candidate": {
         "passed": 5,
+        "failed": 0,
         "total": 5,
         "commands": 17,
-        "p50_ms": 0.03325,
-        "p95_ms": 0.034333
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
       }
     },
     "scope": {
       "baseline": {
         "passed": 0,
+        "failed": 3,
         "total": 3,
         "commands": 3,
-        "p50_ms": 0.016917,
-        "p95_ms": 0.020458
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
       },
       "candidate": {
         "passed": 3,
+        "failed": 0,
         "total": 3,
         "commands": 2,
-        "p50_ms": 0.017208,
-        "p95_ms": 0.023333
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
       }
     }
   },
