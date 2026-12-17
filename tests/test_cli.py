@@ -41,6 +41,22 @@ class ReportTests(unittest.TestCase):
                 with self.assertRaises(ContractError):
                     compare(left, right, self.cases, self.fingerprint)
 
+    def test_rejects_relabelled_scripted_run(self):
+        left, right = self.reports()
+        right["strategy"] = "no-op"
+        with self.assertRaisesRegex(ContractError, "declared strategy"):
+            compare(left, right, self.cases, self.fingerprint)
+
+    def test_required_case_floor_rejects_equal_failures(self):
+        baseline, _ = self.reports()
+        failing = next(row["id"] for row in baseline["cases"] if row["status"] == "fail")
+        verdict = compare(
+            baseline, baseline, self.cases, self.fingerprint, required_pass=(failing,)
+        )
+        self.assertEqual(verdict["gate"], "regression")
+        self.assertEqual(verdict["required_failures"], [failing])
+        self.assertEqual(verdict["candidate"]["failed"], 10)
+
     def test_input_limits_reject_oversized_files_without_writing_output(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

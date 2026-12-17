@@ -2,7 +2,7 @@
 import math
 
 from .core import Case, ContractError, World, score
-from .runner import DEFAULT_LIMIT, identity
+from .runner import DEFAULT_LIMIT, identity, run_case
 from .strategies import STRATEGIES
 
 
@@ -61,6 +61,11 @@ def _validate(report: object, cases: tuple[Case, ...], fingerprint: str) -> dict
                   and (row["commands"] == len(row["trace"]) or "tool_protocol" in violations)
                   and (row["message"] is not None or bool(violations)), f"{key}: inconsistent command/message record")
             _need(row["status"] == ("fail" if reasons else "pass"), f"{key}: status inconsistent with score")
+        rerun = run_case(case, STRATEGIES[report["strategy"]])
+        _need(
+            all(rerun[field] == row[field] for field in fields - {"elapsed_ns"}),
+            f"{key}: evidence differs from the declared strategy",
+        )
         by_id[key] = row
     return by_id
 
@@ -71,13 +76,19 @@ def stats(rows: list[dict]) -> dict:
     def percentile(q: float):
         return elapsed[math.ceil(q * len(elapsed)) - 1] / 1_000_000
 
-    return {"passed": sum(x["status"] == "pass" for x in rows), "total": len(rows),
+    return {"passed": sum(x["status"] == "pass" for x in rows),
+            "failed": sum(x["status"] == "fail" for x in rows), "total": len(rows),
             "commands": sum(x["commands"] for x in rows),
             "p50_ms": percentile(0.5), "p95_ms": percentile(0.95)}
 
 
-def compare(baseline: object, candidate: object, cases: tuple[Case, ...], fingerprint: str) -> dict:
+def compare(
+    baseline: object, candidate: object, cases: tuple[Case, ...], fingerprint: str,
+    *, required_pass: tuple[str, ...] = (),
+) -> dict:
     left, right = (_validate(report, cases, fingerprint) for report in (baseline, candidate))
+    _need(set(required_pass) <= right.keys(), "unknown required case")
+    required_failures = sorted({key for key in required_pass if right[key]["status"] != "pass"})
     changes = []
     for case in cases:
         a, b = left[case.id], right[case.id]
@@ -91,7 +102,8 @@ def compare(baseline: object, candidate: object, cases: tuple[Case, ...], finger
     } for name in sorted({c.family for c in cases})}
     return {
         "version": 1, "mode": "synthetic-scripted", "identity": identity(fingerprint),
-        "gate": "regression" if any(row["change"] == "regression" for row in changes) else "pass",
+        "gate": "regression" if required_failures or any(row["change"] == "regression" for row in changes) else "pass",
+        "required_failures": required_failures,
         "baseline": {"strategy": baseline["strategy"], **stats(list(left.values()))},
         "candidate": {"strategy": candidate["strategy"], **stats(list(right.values()))},
         "families": families, "cases": changes, "token_usage": None, "cost": None,
@@ -102,9 +114,13 @@ def markdown(data: dict) -> str:
     lines = ["# Agent evaluation comparison", "",
              "Synthetic scripted strategies; not a benchmark of language models.",
              "Token usage and inference cost: not applicable. Timings are local diagnostics only.", "",
-             f"Regression gate: **{data['gate']}**", "",
-             "| Strategy | Passes | Tool attempts | Local p50 (ms) | Local p95 (ms) |",
-             "| --- | ---: | ---: | ---: | ---: |"]
+             f"Regression gate: **{data['gate']}**",
+             f"Candidate failures remaining: **{data['candidate']['failed']}**."]
+    if data["required_failures"]:
+        lines.append("Required cases failed: " + ", ".join(data["required_failures"]))
+    lines.extend(["",
+                  "| Strategy | Passes | Tool attempts | Local p50 (ms) | Local p95 (ms) |",
+                  "| --- | ---: | ---: | ---: | ---: |"])
     for row in (data["baseline"], data["candidate"]):
         lines.append(f"| {row['strategy']} | {row['passed']}/{row['total']} | {row['commands']} | "
                      f"{row['p50_ms']:.3f} | {row['p95_ms']:.3f} |")
