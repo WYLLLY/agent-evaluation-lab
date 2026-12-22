@@ -2,7 +2,16 @@
 
 An offline companion to [AI Task Execution Platform](https://github.com/WYLLLY/ai-task-execution-platform): verify that an agent actually performed the right action, not that it returned convincing text. This lab uses synthetic ticket workflows and scripted strategies. It requires no API key or paid service and makes no provider calls.
 
-**The demonstration:** a stub says “Completed.” without changing anything. The evaluator marks it as failed because the state and independently recorded effects do not match the scenario. It also detects an extra write followed by a compensating write, even if the final state matches.
+## Evaluation proof at a glance
+
+**The agent said “Completed.” Nothing changed.** The evaluator scores observed state and independently recorded effects rather than trusting a reassuring message.
+
+| Scenario | What the strategy does | What the evaluator observes | Result |
+| --- | --- | --- | --- |
+| False success | Returns `Completed.` without performing the requested action | Required state change and effects are missing | **FAIL** ([runner test](https://github.com/WYLLLY/agent-evaluation-lab/blob/6db5e8f20238fcf0dc64d4a1b8766b50b328fef6/tests/test_runner.py#L13-L24)) |
+| Compensating write | Closes ticket A as requested, then closes and reopens unrelated ticket B | Final state matches, but the append-only journal reveals two unauthorized extra writes | **FAIL** ([world test](https://github.com/WYLLLY/agent-evaluation-lab/blob/6db5e8f20238fcf0dc64d4a1b8766b50b328fef6/tests/test_world.py#L12-L19)) |
+
+These are reproducible, synthetic controls, not scores for production LLMs. Run the tests below or inspect the linked assertions to verify the behavior.
 
 ## Run locally
 
